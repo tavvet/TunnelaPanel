@@ -88,7 +88,7 @@ The supported layout is `vpn.toml`, `hosts.toml`, `credentials.toml`, and an opt
 - Certificate/key files are missing, are outside `/etc/letsencrypt/live/<name>/`, or come from more than one lineage.
 - There are no VPN users, or the listener/file settings cannot be updated unambiguously.
 
-These cases need manual adaptation. Preserve custom protocol options, filtering rules, and optional user connection limits. The endpoint must listen on `0.0.0.0:8443`; credentials must resolve inside `/data/config`; certificate paths must be inside the lineage mounted through `TT_CERT_NAME`. Configure metrics as in the new-server example above, without adding a duplicate section. See the [TrustTunnel 1.1.0 configuration reference](https://github.com/TrustTunnel/TrustTunnel/blob/v1.1.0/CONFIGURATION.md) for supported settings.
+These cases need manual adaptation. Preserve custom protocol options, filtering rules, and optional user connection limits. The endpoint must listen on `0.0.0.0:8443`; credentials must resolve inside `/data/config`; certificate paths must be inside the lineage mounted through `TT_CERT_NAME`. Configure metrics as in the new-server example above, without adding a duplicate section. Supported settings are listed in the [TrustTunnel 1.3.1 configuration reference](https://github.com/TrustTunnel/TrustTunnel/blob/v1.3.1/CONFIGURATION.md).
 
 TrustTunnel 1.1.0 has quote-sensitive credential parsing. Keep existing credential bytes during migration; changing TOML quote style can change the effective password.
 

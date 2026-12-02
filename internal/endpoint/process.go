@@ -151,7 +151,7 @@ func (p *supervisor) stop() error {
 	}
 
 	// Wait without mu: the child's wait goroutine needs it before closing done.
-	// Stable 1.1.0 handles Ctrl-C for graceful shutdown, not SIGTERM.
+	// TrustTunnel uses SIGINT for graceful shutdown.
 	_ = cmd.Process.Signal(os.Interrupt)
 	select {
 	case <-done:

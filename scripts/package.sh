@@ -39,7 +39,7 @@ for source_path in cmd internal deploy scripts docs go.mod go.sum README.md READ
 done
 tar --no-xattrs --exclude='.env' --exclude='*.local' --exclude='__pycache__' \
   -cf - "${source_paths[@]}" | tar -xf - -C "$stage_dir"
-printf 'version=%s\nos=linux\narch=%s\ntrusttunnel=1.1.0\nsource_revision=%s\n' \
+printf 'version=%s\nos=linux\narch=%s\ntrusttunnel=1.3.1\nsource_revision=%s\n' \
   "$release_version" "$release_arch" "$release_revision" > "$stage_dir/RELEASE"
 
 release_name="tunnelapanel-${release_version}-linux-${release_arch}.tar.gz"

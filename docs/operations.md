@@ -34,6 +34,8 @@ Back up the whole `runtime/` directory while no administrative changes are being
 
 ## Updates
 
+To import connection links and QR codes from a panel running with TrustTunnel Endpoint 1.3.1, use the TrustTunnel app **1.3.0 or later**. [TrustTunnel app 1.3.0 release](https://github.com/TrustTunnel/TrustTunnelFlutterClient/releases/tag/v1.3.0)
+
 Before an update, keep the previous release archive or give the working Docker images separate tags. Save a current backup of persistent data and deployment settings. Preserve `deploy/.env` and your edits to nginx and the Certbot hook: extracting a new archive can replace `deploy/nginx.conf` and `deploy/certbot-deploy-hook.sh`. Review the installed hook under `/etc/letsencrypt/renewal-hooks/deploy/` when adopting hook changes.
 
 Build the new binaries or unpack the release archive as described in [Installation](installation.md). Reuse your existing `.env` and `runtime/`; do not repeat the first-time configuration or import steps. Docker image builds use the binaries in `dist/`; they do not compile the Go source. For an update affecting only the panel:

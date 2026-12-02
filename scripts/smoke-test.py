@@ -15,6 +15,14 @@ import urllib.parse
 import urllib.request
 
 
+def parse_client_config(text):
+    config = tomllib.loads(text)
+    # TrustTunnel 1.3.1 exports an empty auth key when it is unset.
+    if config.get("client_random_auth_key") == "":
+        del config["client_random_auth_key"]
+    return config
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel-port", type=int, required=True)
@@ -39,7 +47,7 @@ def main():
         [str(args.native / "trusttunnel_endpoint"), "vpn.toml", "hosts.toml", "-c", user["username"],
          "-a", hostname + ":443", "--format", "toml"], cwd=args.native, capture_output=True, text=True, check=True,
     ).stdout
-    baseline = tomllib.loads(baseline)
+    baseline = parse_client_config(baseline)
     cookies = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookies))
     base = args.panel_url.rstrip("/") if args.panel_url else "http://127.0.0.1:" + str(args.panel_port)
@@ -81,7 +89,7 @@ def main():
         page = get("/users/export?" + urllib.parse.urlencode({"username": username})).decode()
         match = re.search(r'<textarea[^>]*id="client-toml"[^>]*>(.*?)</textarea>', page, re.S)
         assert match, "Missing client export"
-        return tomllib.loads(html.unescape(match[1]))
+        return parse_client_config(html.unescape(match[1]))
 
     assert export(user["username"]) == baseline, "Imported client export differs from native configuration"
     for path in ("/", "/users", "/logs", "/settings"):
