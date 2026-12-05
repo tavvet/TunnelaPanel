@@ -12,16 +12,24 @@ The choice applies to all administrator sessions and the login page. It persists
 
 Panel pages and controls use the selected language. Log entries and diagnostics returned by TrustTunnel or the endpoint agent retain their original language.
 
+## Panel access path
+
+Open **Settings → Panel access**. Enter a single path segment of 16–64 ASCII letters, digits, hyphens, or underscores, or click **Generate** for a random 32-character path. Click **Save access path** to open settings at the new address. Use **Copy link** to save the full address for your next sign-in.
+
+Until you save a path, the panel uses the root address. Once saved, use `https://vpn.example.com:8443/<path>/` for HTTPS or append the same path to your existing SSH tunnel URL. Requests to the previous address return `404`. Changes take effect immediately, and sign-in still requires the administrator password. Saving the path leaves the running VPN process and the VPN user draft intact.
+
+If you lose the link, sign in to the server over SSH and read `access_path` from `runtime/panel/settings.json`. To restore the original root address, stop only the `panel` service, remove the `access_path` field from the JSON while preserving `language` and file permissions, then start `panel` again.
+
 ## Storage and configuration boundaries
 
-The language is a panel preference. It is separate from the [TrustTunnel TOML configuration](./configuration.md) and deployment settings in `deploy/.env`, such as public addresses, ports, cookies and trusted proxies. Interface language is currently the only panel preference exposed in the **Interface** section.
+The language and access path are panel preferences. The [TrustTunnel TOML configuration](./configuration.md) and `deploy/.env` hold deployment settings such as public addresses, ports, cookies and trusted proxies.
 
-The panel saves the preference to `settings.json` in its `StateDir`, configured through `PANEL_STATE_DIR`. With the supplied Compose configuration, `/data/panel/settings.json` inside the container is `runtime/panel/settings.json` on the server. Its format is:
+The panel saves preferences to `settings.json` in its `StateDir`, configured through `PANEL_STATE_DIR`. With the supplied Compose configuration, `/data/panel/settings.json` inside the container is `runtime/panel/settings.json` on the server. An example with both preferences set follows.
 
 ```json
-{"language":"en"}
+{"language":"en","access_path":"d2e7a34bd0054563af602ea0beef9371"}
 ```
 
-The supported values are `en` and `ru`. When the file is absent, the panel uses `en`. Use the panel to save the preference.
+Supported language values are `en` and `ru`. `access_path` stores a single segment without a leading slash. With no settings file, the panel opens in English at the root address.
 
-Back up the whole `runtime/` directory, including `runtime/panel/`, to retain the language setting together with administrator data. Automatic VPN apply backups do not include panel preferences. See [operations](./operations.md#persistent-data-and-backups) for backup scope and update instructions.
+Back up the whole `runtime/` directory, including `runtime/panel/`, to retain the panel settings and administrator data. See [operations](./operations.md#persistent-data-and-backups) for backup scope and update instructions.

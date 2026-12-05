@@ -26,7 +26,7 @@ func TestPanelSettingsDefaultAndPersistencePreserveCredentials(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := settings.language(); got != "en" {
+	if got := settings.snapshot().Language; got != "en" {
 		t.Fatalf("missing settings file selected %q, want English", got)
 	}
 
@@ -34,7 +34,7 @@ func TestPanelSettingsDefaultAndPersistencePreserveCredentials(t *testing.T) {
 		if err := settings.setLanguage(language); err != nil {
 			t.Fatal(err)
 		}
-		if got := settings.language(); got != language {
+		if got := settings.snapshot().Language; got != language {
 			t.Fatalf("published language = %q, want %q", got, language)
 		}
 
@@ -54,7 +54,7 @@ func TestPanelSettingsDefaultAndPersistencePreserveCredentials(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := reloaded.language(); got != language {
+		if got := reloaded.snapshot().Language; got != language {
 			t.Fatalf("reloaded language = %q, want %q", got, language)
 		}
 	}
@@ -147,7 +147,7 @@ func TestPanelSettingsRejectInvalidChangesWithoutPublishing(t *testing.T) {
 		if err := settings.setLanguage(language); err == nil {
 			t.Fatalf("accepted unsupported language %q", language)
 		}
-		if settings.language() != "ru" {
+		if settings.snapshot().Language != "ru" {
 			t.Fatal("invalid language replaced the published preference")
 		}
 		after, err := os.ReadFile(filepath.Join(dir, "settings.json"))
@@ -179,7 +179,7 @@ func TestPanelSettingsWriteFailureDoesNotPublishLanguage(t *testing.T) {
 	if err := settings.setLanguage("ru"); err == nil {
 		t.Fatal("settings write unexpectedly succeeded")
 	}
-	if settings.language() != "en" {
+	if settings.snapshot().Language != "en" {
 		t.Fatal("failed settings write published a new language")
 	}
 }
@@ -210,7 +210,7 @@ func TestPanelSettingsConcurrentReadsAndWritesStayConsistent(t *testing.T) {
 						return
 					}
 				}
-				if got := settings.language(); got != "en" && got != "ru" {
+				if got := settings.snapshot().Language; got != "en" && got != "ru" {
 					failures <- fmt.Errorf("reader observed unsupported language %q", got)
 					return
 				}
@@ -238,7 +238,7 @@ func TestPanelSettingsConcurrentReadsAndWritesStayConsistent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reloaded.language() != settings.language() {
+	if reloaded.snapshot().Language != settings.snapshot().Language {
 		t.Fatal("persisted language does not match the final published preference")
 	}
 }

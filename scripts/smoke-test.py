@@ -50,7 +50,11 @@ def main():
     baseline = parse_client_config(baseline)
     cookies = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookies))
-    base = args.panel_url.rstrip("/") if args.panel_url else "http://127.0.0.1:" + str(args.panel_port)
+    origin = args.panel_url.rstrip("/") if args.panel_url else "http://127.0.0.1:" + str(args.panel_port)
+    settings_file = root / "runtime/panel/settings.json"
+    settings = json.loads(settings_file.read_text()) if settings_file.exists() else {}
+    access_path = settings.get("access_path", "")
+    base = origin + ("/" + access_path if access_path else "")
 
     def get(path):
         with opener.open(base + path, timeout=75) as response:
@@ -65,7 +69,7 @@ def main():
     def post(path, fields):
         page = get("/users").decode()
         fields = dict(fields, csrf=csrf(page))
-        request = urllib.request.Request(base + path, urllib.parse.urlencode(fields).encode(), headers={"Origin": base})
+        request = urllib.request.Request(base + path, urllib.parse.urlencode(fields).encode(), headers={"Origin": origin})
         with opener.open(request, timeout=75) as response:
             page = response.read().decode()
             assert 'class="notice notice-error"' not in page, "Panel returned an action error: " + path
@@ -77,7 +81,7 @@ def main():
     assert '<meta name="referrer" content="same-origin">' in login, "HTML overrides form origin policy"
     initial_password = (root / "runtime/panel/bootstrap-password").read_text()
     fields = {"username": "admin", "password": initial_password, "csrf": csrf(login)}
-    request = urllib.request.Request(base + "/login", urllib.parse.urlencode(fields).encode(), headers={"Origin": base})
+    request = urllib.request.Request(base + "/login", urllib.parse.urlencode(fields).encode(), headers={"Origin": origin})
     with opener.open(request, timeout=75) as response:
         assert response.url.rstrip("/") == base, "Login did not redirect to dashboard"
     if args.panel_url:

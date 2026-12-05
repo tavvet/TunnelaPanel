@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"path"
+	"strings"
 	"sync"
 	"time"
 )
@@ -105,6 +107,7 @@ func New(config Config) (*Server, error) {
 	mux.HandleFunc("POST /logout", s.protect(s.logout))
 	mux.HandleFunc("POST /password", s.protect(s.password))
 	mux.HandleFunc("POST /settings/preferences", s.protect(s.preferences))
+	mux.HandleFunc("POST /settings/access-path", s.protect(s.saveAccessPath))
 	for _, action := range []string{
 		"users/add",
 		"users/edit",
@@ -132,10 +135,34 @@ func stateDirError(dir string, err error) error {
 
 // ServeHTTP applies security checks and dispatches the request to a panel route.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	// Snapshot once per request so a concurrent settings save cannot mix
-	// languages between the page title, body, errors, and response headers.
-	language := s.settings.language()
-	w.Header().Set("Content-Language", language)
-	r = r.WithContext(context.WithValue(r.Context(), languageContextKey{}, language))
+	// Routing, redirects, templates and translation share one settings snapshot.
+	settings := s.settings.snapshot()
+	r = r.WithContext(context.WithValue(r.Context(), settingsContextKey{}, settings))
+	if prefix := accessPrefix(settings.AccessPath); prefix != "" && !localHealthCheck(r) {
+		// Match a literal segment before ServeMux gets a chance to normalize or
+		// redirect the path. Rejected requests must not reach the login handlers.
+		original := r.URL.Path
+		route, found := strings.CutPrefix(original, prefix)
+		if !found || (route != "" && !strings.HasPrefix(route, "/")) ||
+			r.URL.EscapedPath() != original || path.Clean(original) != strings.TrimSuffix(original, "/") ||
+			route == "/static" { // ServeMux would redirect this to the unprefixed /static/.
+			w.Header().Set("Cache-Control", "no-store")
+			http.NotFound(w, r)
+			return
+		}
+		if route == "" {
+			route = "/"
+		}
+		u := *r.URL
+		u.Path, u.RawPath = route, ""
+		r.URL = &u
+	}
+
+	w.Header().Set("Content-Language", settings.Language)
 	s.handler.ServeHTTP(w, r)
+}
+
+func localHealthCheck(r *http.Request) bool {
+	return (r.Method == http.MethodGet || r.Method == http.MethodHead) &&
+		r.URL.EscapedPath() == "/healthz" && isLoopbackHost(requestHostname(r))
 }

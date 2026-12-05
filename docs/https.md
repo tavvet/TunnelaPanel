@@ -44,6 +44,8 @@ docker compose -f deploy/compose.yml up -d --no-deps https
 curl --fail --retry 5 --retry-connrefused --retry-delay 1 https://vpn.example.com:8443/healthz
 ```
 
+If you configured a private access path, insert it before `/healthz` in the public URL. The local HTTP health check stays at `http://127.0.0.1:8080/healthz`. See [panel settings](./panel-settings.md#panel-access-path).
+
 Sign in over HTTPS with your existing administrator credentials. These commands do not restart the VPN. After enabling Secure cookies, use HTTPS for normal login; HTTP through the SSH tunnel is no longer the supported login path.
 
 | Service | Host port | Purpose |

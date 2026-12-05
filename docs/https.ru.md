@@ -44,6 +44,8 @@ docker compose -f deploy/compose.yml up -d --no-deps https
 curl --fail --retry 5 --retry-connrefused --retry-delay 1 https://vpn.example.com:8443/healthz
 ```
 
+Если задан секретный путь, добавьте его перед `/healthz` в публичном URL. Локальная HTTP-проверка доступна по `http://127.0.0.1:8080/healthz`. См. [настройки панели](./panel-settings.ru.md#путь-доступа-к-панели).
+
 Войдите по HTTPS с прежними данными администратора. Эти команды не перезапускают VPN. После включения Secure cookies используйте HTTPS для обычного входа; HTTP через SSH-туннель больше не является поддерживаемым способом входа.
 
 | Сервис | Порт сервера | Назначение |

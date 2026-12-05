@@ -6,7 +6,7 @@
     <h1>{{t $.Language "ui.logs.title"}}</h1>
     <p>{{t $.Language "ui.logs.description"}}</p>
   </div>
-  <a class="button button-secondary" href="/logs">{{t $.Language "ui.logs.refresh"}} <span aria-hidden="true">↻</span></a>
+  <a class="button button-secondary" href="{{$.URL "/logs"}}">{{t $.Language "ui.logs.refresh"}} <span aria-hidden="true">↻</span></a>
 </div>
 <section class="card log-card" aria-labelledby="log-heading">
   <div class="card-heading">

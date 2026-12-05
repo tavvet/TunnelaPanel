@@ -64,6 +64,7 @@ func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
 	s.cookie(w, "tp_login", token, 900)
 	s.render(
 		w,
+		r,
 		View{
 			Language: requestLanguage(r),
 			Page:     "login",
@@ -126,6 +127,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
 		s.render(
 			w,
+			r,
 			View{
 				Language: requestLanguage(r),
 				Page:     "login",
@@ -142,7 +144,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	s.cookie(w, "tp_login", "", -1)
 	s.expireLegacyLoginCookie(w)
 	s.audit("login", ip, true)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, panelURLPath(r, "/"), http.StatusSeeOther)
 }
 
 // auditRefusal records refused logins without letting a flood fill the log.
@@ -167,7 +169,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request, se session) {
 	}
 
 	s.cookie(w, "tp_session", "", -1)
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
+	http.Redirect(w, r, panelURLPath(r, "/login"), http.StatusSeeOther)
 }
 
 func (s *Server) password(w http.ResponseWriter, r *http.Request, se session) {
@@ -179,5 +181,5 @@ func (s *Server) password(w http.ResponseWriter, r *http.Request, se session) {
 	}
 
 	s.cookie(w, "tp_session", "", -1)
-	http.Redirect(w, r, "/login?notice=password", http.StatusSeeOther)
+	http.Redirect(w, r, panelURLPath(r, "/login?notice=password"), http.StatusSeeOther)
 }

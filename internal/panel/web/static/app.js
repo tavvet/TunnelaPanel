@@ -59,22 +59,31 @@
     });
   });
 
-  document.querySelectorAll("[data-generate-password]").forEach((button) => {
+  document.querySelectorAll("[data-generate-password], [data-generate-access-path]").forEach((button) => {
     button.addEventListener("click", () => {
-      const input = document.getElementById(button.dataset.generatePassword);
+      const accessPath = button.dataset.generateAccessPath;
+      const input = document.getElementById(accessPath || button.dataset.generatePassword);
       if (!input) return;
       if (!window.crypto || !window.crypto.getRandomValues) {
         notify(messages.generateUnavailable);
         return;
       }
-      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
-      const random = new Uint8Array(24);
-      window.crypto.getRandomValues(random);
-      input.value = Array.from(random, (value) => alphabet[value & 63]).join("");
+      if (accessPath) {
+        const random = window.crypto.getRandomValues(new Uint8Array(16));
+        input.value = Array.from(random, (value) => value.toString(16).padStart(2, "0")).join("");
+      } else {
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+        const random = window.crypto.getRandomValues(new Uint8Array(24));
+        input.value = Array.from(random, (value) => alphabet[value & 63]).join("");
+      }
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.focus();
-      notify(messages.generated);
+      notify(accessPath ? messages.accessPathGenerated : messages.generated);
     });
+  });
+
+  document.querySelectorAll("[data-absolute-url]").forEach((input) => {
+    input.value = new URL(input.value, window.location.origin).href;
   });
 
   document.querySelectorAll("[data-copy-target]").forEach((button) => {

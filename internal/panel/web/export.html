@@ -1,6 +1,6 @@
 {{define "export"}}
 {{template "header" .}}
-<a href="/users" class="back-link">
+<a href="{{$.URL "/users"}}" class="back-link">
   <span aria-hidden="true">←</span> {{t $.Language "ui.export.all_users"}}</a>
 <div class="page-heading">
   <div>
@@ -19,7 +19,7 @@
       </div>
     </div>
     <div class="qr-frame">
-      <img src="/users/qr?username={{urlencode .Export.Username}}" alt="{{t $.Language "ui.export.qr_alt" .Export.Username}}" width="256" height="256">
+      <img src="{{$.URL "/users/qr"}}?username={{urlencode .Export.Username}}" alt="{{t $.Language "ui.export.qr_alt" .Export.Username}}" width="256" height="256">
     </div>
     <div class="qr-caption">
       <span class="badge badge-teal">{{.Export.Username}}</span>
@@ -74,7 +74,7 @@
   <div class="empty-state">
     <h2>{{t $.Language "ui.export.unavailable"}}</h2>
     <p>{{t $.Language "ui.export.unavailable_hint"}}</p>
-    <a class="button button-secondary" href="/users">{{t $.Language "ui.export.back"}}</a>
+    <a class="button button-secondary" href="{{$.URL "/users"}}">{{t $.Language "ui.export.back"}}</a>
   </div>
 </section>
 {{end}}

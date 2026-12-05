@@ -24,7 +24,7 @@ The interface defaults to English. Choose Russian in **Settings â†’ Interface â†
 | `runtime/state/state.json` | Applied users and the draft, including passwords of disabled users |
 | `runtime/state/backups/` | Credentials and agent state saved before each apply; the 20 most recent are kept |
 | `runtime/state/apply.json` | Recovery journal during an apply; recovered automatically after an interrupted operation |
-| `runtime/panel/` | Administrator authentication data, initial password until changed, `settings.json` with the interface language, and `audit.jsonl` with up to five rotated copies |
+| `runtime/panel/` | Administrator authentication data, initial password until changed, `settings.json` with the language and access path, and `audit.jsonl` with up to five rotated copies |
 | `deploy/.env`, `deploy/nginx.conf`, `deploy/certbot-deploy-hook.sh` | Deployment settings and local customizations |
 | `/etc/letsencrypt/` | Certificates, private keys, renewal settings and installed deploy hooks |
 

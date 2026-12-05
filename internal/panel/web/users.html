@@ -39,13 +39,13 @@
               <span class="status-dot is-online"></span>{{t $.Language "ui.common.enabled"}}</span>{{else}}<span class="badge badge-muted">
               <span class="status-dot"></span>{{t $.Language "ui.common.disabled"}}</span>{{end}}
           </td>
-          <td>{{if .Enabled}}<a href="/users/export?username={{urlencode .Username}}" class="text-link">{{t $.Language "ui.users.link_qr"}} <span aria-hidden="true">↗</span></a>{{else}}<span class="muted">{{t $.Language "ui.common.unavailable"}}</span>{{end}}
+          <td>{{if .Enabled}}<a href="{{$.URL "/users/export"}}?username={{urlencode .Username}}" class="text-link">{{t $.Language "ui.users.link_qr"}} <span aria-hidden="true">↗</span></a>{{else}}<span class="muted">{{t $.Language "ui.common.unavailable"}}</span>{{end}}
           </td>
           <td class="user-actions">
             <details class="row-editor">
               <summary class="button button-quiet">{{t $.Language "ui.users.edit"}} <span aria-hidden="true">⌄</span>
               </summary>
-              <form action="/users/edit" method="post" class="edit-form form-stack">
+              <form action="{{$.URL "/users/edit"}}" method="post" class="edit-form form-stack">
                 <input type="hidden" name="csrf" value="{{$.CSRF}}">
                 <input type="hidden" name="username" value="{{.Username}}">
                 <label class="field">
@@ -63,7 +63,7 @@
                 <button class="button button-primary button-small" type="submit">{{t $.Language "ui.users.save"}}</button>
               </form>
             </details>
-            <form action="/users/delete" method="post" data-confirm="{{t $.Language "ui.users.delete_confirm" .Username}}">
+            <form action="{{$.URL "/users/delete"}}" method="post" data-confirm="{{t $.Language "ui.users.delete_confirm" .Username}}">
               <input type="hidden" name="csrf" value="{{$.CSRF}}">
               <input type="hidden" name="username" value="{{.Username}}">
               <button class="icon-button danger-button" type="submit" title="{{t $.Language "ui.users.delete_title" .Username}}" aria-label="{{t $.Language "ui.users.delete_label" .Username}}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M7 5V3h6v2M5 5l.8 12h8.4L15 5M8 8v6M12 8v6"/></svg></button>
@@ -92,7 +92,7 @@
     </div>
     <span class="large-plus" aria-hidden="true">+</span>
   </div>
-  <form action="/users/add" method="post" class="create-user-form">
+  <form action="{{$.URL "/users/add"}}" method="post" class="create-user-form">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
     <div class="field">
       <label for="new-username">{{t $.Language "ui.users.username"}}</label>

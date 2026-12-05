@@ -6,7 +6,7 @@
     <h1>{{t $.Language "ui.common.dashboard"}}</h1>
     <p>{{t $.Language "ui.dashboard.description"}}</p>
   </div>
-  <a class="button button-secondary" href="/">{{t $.Language "ui.common.refresh"}} <span aria-hidden="true">↻</span></a>
+  <a class="button button-secondary" href="{{$.URL "/"}}">{{t $.Language "ui.common.refresh"}} <span aria-hidden="true">↻</span></a>
 </div>
 <section class="stat-grid" aria-label="{{t $.Language "ui.dashboard.summary"}}">
   <article class="stat-card">
@@ -19,7 +19,7 @@
   <article class="stat-card">
     <span class="stat-label">{{t $.Language "ui.common.users"}}</span>
     <div class="stat-value">{{if .AgentError}}—{{else}}{{len .Users}}{{end}}</div>
-    <p>{{t $.Language "ui.dashboard.vpn_accounts"}} <a href="/users" aria-label="{{t $.Language "ui.dashboard.manage_users_label"}}">{{t $.Language "ui.dashboard.manage_users"}} <span aria-hidden="true">↗</span></a>
+    <p>{{t $.Language "ui.dashboard.vpn_accounts"}} <a href="{{$.URL "/users"}}" aria-label="{{t $.Language "ui.dashboard.manage_users_label"}}">{{t $.Language "ui.dashboard.manage_users"}} <span aria-hidden="true">↗</span></a>
     </p>
   </article>
   <article class="stat-card">
@@ -59,7 +59,7 @@
     </div>
     {{end}}
     <div class="card-action">
-      <form action="/restart" method="post" data-confirm="{{t $.Language "ui.dashboard.restart_confirm"}}">
+      <form action="{{$.URL "/restart"}}" method="post" data-confirm="{{t $.Language "ui.dashboard.restart_confirm"}}">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <button class="button button-secondary" type="submit">{{t $.Language "ui.dashboard.restart"}}</button>
       </form>
@@ -101,7 +101,7 @@
     </div>
     {{end}}
     <div class="card-action">
-      <form action="/tls/reload" method="post">
+      <form action="{{$.URL "/tls/reload"}}" method="post">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <button class="button button-secondary" type="submit"{{if not .Status}} disabled{{end}}>{{t $.Language "ui.dashboard.reload_tls"}}</button>
       </form>

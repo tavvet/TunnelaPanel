@@ -57,10 +57,8 @@ func translate(language, key string, args ...any) string {
 	return fmt.Sprintf(message, args...)
 }
 
-type languageContextKey struct{}
-
 func requestLanguage(r *http.Request) string {
-	if language, ok := r.Context().Value(languageContextKey{}).(string); ok && validLanguage(language) {
+	if language := requestSettings(r).Language; validLanguage(language) {
 		return language
 	}
 	return defaultLanguage

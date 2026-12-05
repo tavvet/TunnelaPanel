@@ -15,7 +15,7 @@
         <p>{{t $.Language "ui.settings.interface_hint"}}</p>
       </div>
     </div>
-    <form action="/settings/preferences" method="post" class="card-body form-stack">
+    <form action="{{$.URL "/settings/preferences"}}" method="post" class="card-body form-stack">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <div class="field">
         <label for="panel-language">{{t $.Language "ui.settings.language"}}</label>
@@ -29,6 +29,37 @@
       </div>
     </form>
   </section>
+  <section class="card settings-access" aria-labelledby="access-heading">
+    <div class="card-heading">
+      <div>
+        <h2 id="access-heading">{{t $.Language "ui.settings.panel_access"}}</h2>
+        <p>{{t $.Language "ui.settings.access_hint"}}</p>
+      </div>
+    </div>
+    <form action="{{$.URL "/settings/access-path"}}" method="post" class="card-body form-stack">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="field">
+        <div class="label-row">
+          <label for="access-path">{{t $.Language "ui.settings.access_path"}}</label>
+          <button class="text-button" type="button" data-generate-access-path="access-path">{{t $.Language "ui.common.generate"}}</button>
+        </div>
+        <input id="access-path" name="access_path" type="text" value="{{.AccessPath}}" required minlength="16" maxlength="65" pattern="/?[A-Za-z0-9_\-]{16,64}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="access-path-hint">
+        <small id="access-path-hint">{{t $.Language "ui.settings.access_path_hint"}}</small>
+      </div>
+      {{if .AccessPath}}
+        <div class="field">
+          <div class="label-row">
+            <label for="access-url">{{t $.Language "ui.settings.access_url"}}</label>
+            <button class="text-button" type="button" data-copy-target="access-url">{{t $.Language "ui.settings.copy_access_url"}}</button>
+          </div>
+          <input id="access-url" type="text" readonly value="{{$.URL "/"}}" data-absolute-url>
+        </div>
+      {{end}}
+      <div>
+        <button class="button button-primary" type="submit">{{t $.Language "ui.settings.save_access_path"}}</button>
+      </div>
+    </form>
+  </section>
   <section class="card" aria-labelledby="password-heading">
     <div class="card-heading">
       <div>
@@ -36,7 +67,7 @@
         <p>{{t $.Language "ui.settings.admin_login" .Username}}</p>
       </div>
     </div>
-    <form action="/password" method="post" class="card-body form-stack">
+    <form action="{{$.URL "/password"}}" method="post" class="card-body form-stack">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <input type="hidden" name="username" value="{{.Username}}" autocomplete="username">
       <div class="field">
@@ -83,7 +114,7 @@
     <div class="settings-callout">
       <span class="small-label">{{t $.Language "ui.settings.server_configuration"}}</span>
       <p>{{t $.Language "ui.settings.configuration_hint"}}</p>
-      <a class="text-link" href="/">{{t $.Language "ui.settings.service_status"}} <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="{{$.URL "/"}}">{{t $.Language "ui.settings.service_status"}} <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </div>

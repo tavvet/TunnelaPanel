@@ -27,7 +27,7 @@ You need a Linux server, Docker Compose, a domain, and a TLS certificate. Build 
 | --- | --- |
 | [Installation](docs/installation.md) | Requirements, build, startup, and first login |
 | [TrustTunnel configuration](docs/configuration.md) | A new server or migration from an existing installation |
-| [Panel settings](docs/panel-settings.md) | Interface language and where panel preferences are stored |
+| [Panel settings](docs/panel-settings.md) | Access path, interface language, and where preferences are stored |
 | [HTTPS and certificates](docs/https.md) | Domain access, reverse proxy, and certificate renewal |
 | [Operations](docs/operations.md) | Users, backups, updates, and troubleshooting |
 | [Development](docs/development.md) | Architecture, source layout, and checks |

@@ -30,12 +30,8 @@ func (s *Server) security(next http.Handler) http.Handler {
 		}
 
 		// The allowlist matches hostnames without ports; loopback hosts are always allowed.
-		host := r.Host
-		if h, _, err := net.SplitHostPort(host); err == nil {
-			host = h
-		}
-
-		allowed := host == "localhost" || host == "127.0.0.1" || host == "::1"
+		host := requestHostname(r)
+		allowed := isLoopbackHost(host)
 		for _, h := range s.config.AllowedHosts {
 			if strings.EqualFold(host, h) {
 				allowed = true
@@ -69,6 +65,17 @@ func (s *Server) security(next http.Handler) http.Handler {
 	})
 }
 
+func requestHostname(r *http.Request) string {
+	if host, _, err := net.SplitHostPort(r.Host); err == nil {
+		return host
+	}
+	return r.Host
+}
+
+func isLoopbackHost(host string) bool {
+	return host == "localhost" || host == "127.0.0.1" || host == "::1"
+}
+
 func sameToken(a, b string) bool {
 	return len(a) >= 32 && len(b) >= 32 && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
@@ -79,13 +86,13 @@ func (s *Server) protect(fn func(http.ResponseWriter, *http.Request, session)) h
 	return func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie(s.cookieName("tp_session"))
 		if err != nil {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			http.Redirect(w, r, panelURLPath(r, "/login"), http.StatusSeeOther)
 			return
 		}
 
 		se, ok := s.auth.lookup(cookie.Value, time.Now())
 		if !ok {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			http.Redirect(w, r, panelURLPath(r, "/login"), http.StatusSeeOther)
 			return
 		}
 

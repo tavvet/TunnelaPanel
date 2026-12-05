@@ -85,5 +85,5 @@ func (s *Server) action(w http.ResponseWriter, r *http.Request, se session) {
 		return
 	}
 
-	http.Redirect(w, r, target+"?notice="+url.QueryEscape(path), http.StatusSeeOther)
+	http.Redirect(w, r, panelURLPath(r, target)+"?notice="+url.QueryEscape(path), http.StatusSeeOther)
 }

@@ -17,10 +17,11 @@ import (
 
 func signInTestPanel(t *testing.T, s *Server) (*http.Cookie, string) {
 	t.Helper()
-	page := request(s, http.MethodGet, "/login", nil)
+	prefix := accessPrefix(s.settings.snapshot().AccessPath)
+	page := request(s, http.MethodGet, prefix+"/login", nil)
 	var loginCookie *http.Cookie
 	for _, cookie := range page.Result().Cookies() {
-		if cookie.Name == "tp_login" {
+		if cookie.Name == s.cookieName("tp_login") {
 			loginCookie = cookie
 		}
 	}
@@ -31,16 +32,16 @@ func signInTestPanel(t *testing.T, s *Server) (*http.Cookie, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	login := request(s, http.MethodPost, "/login", url.Values{
+	login := request(s, http.MethodPost, prefix+"/login", url.Values{
 		"username": {"admin"},
 		"password": {string(password)},
 		"csrf":     {loginCookie.Value},
 	}, loginCookie)
-	if login.Code != http.StatusSeeOther {
-		t.Fatalf("login returned %d", login.Code)
+	if login.Code != http.StatusSeeOther || login.Header().Get("Location") != prefix+"/" {
+		t.Fatalf("login returned %d with Location %q", login.Code, login.Header().Get("Location"))
 	}
 	for _, cookie := range login.Result().Cookies() {
-		if cookie.Name == "tp_session" {
+		if cookie.Name == s.cookieName("tp_session") {
 			se, ok := s.auth.lookup(cookie.Value, time.Now())
 			if !ok {
 				t.Fatal("login did not create a session")
@@ -188,7 +189,7 @@ func TestPreferencePostRequiresAuthenticationAndCSRF(t *testing.T) {
 			t.Fatalf("invalid CSRF token returned %d", response.Code)
 		}
 	}
-	if s.settings.language() != "en" || calls.Load() != 0 {
+	if s.settings.snapshot().Language != "en" || calls.Load() != 0 {
 		t.Fatal("rejected request changed language or reached endpoint")
 	}
 }
@@ -206,7 +207,7 @@ func TestPreferencePostValidationAndWriteErrorsAreLocal(t *testing.T) {
 			t.Fatalf("unsupported language %q returned status %d", language, response.Code)
 		}
 	}
-	if s.settings.language() != "en" || calls.Load() != 0 {
+	if s.settings.snapshot().Language != "en" || calls.Load() != 0 {
 		t.Fatal("invalid language was published or reached endpoint")
 	}
 
@@ -228,7 +229,7 @@ func TestPreferencePostValidationAndWriteErrorsAreLocal(t *testing.T) {
 		!strings.Contains(response.Body.String(), "Не удалось сохранить настройки панели.") {
 		t.Fatalf("failed preference write returned status %d or an unlocalized error", response.Code)
 	}
-	if s.settings.language() != "ru" || calls.Load() != 0 {
+	if s.settings.snapshot().Language != "ru" || calls.Load() != 0 {
 		t.Fatal("failed write published language or contacted endpoint")
 	}
 }

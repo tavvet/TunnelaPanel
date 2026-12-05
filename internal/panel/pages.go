@@ -59,7 +59,7 @@ func (s *Server) page(w http.ResponseWriter, r *http.Request, se session, page, 
 		v.AgentError = errorText(requestLanguage(r), err)
 	}
 
-	s.render(w, v)
+	s.render(w, r, v)
 }
 
 func (s *Server) export(w http.ResponseWriter, r *http.Request, se session) {
@@ -74,6 +74,7 @@ func (s *Server) export(w http.ResponseWriter, r *http.Request, se session) {
 	_ = s.agent.call(r.Context(), "GET", "/v1/status", nil, &st)
 	s.render(
 		w,
+		r,
 		View{
 			Language: requestLanguage(r),
 			Page:     "export",

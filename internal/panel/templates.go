@@ -18,6 +18,7 @@ var assets embed.FS
 // View contains the data shared by the embedded HTML templates.
 type View struct {
 	Language     string
+	AccessPath   string
 	Page         string
 	Title        string
 	CSRF         string
@@ -32,6 +33,10 @@ type View struct {
 	Logs         []string
 	Certificates []protocol.Certificate
 	Export       *protocol.Export
+}
+
+func (v View) URL(route string) string {
+	return accessPrefix(v.AccessPath) + route
 }
 
 func newTemplates() (*template.Template, error) {
@@ -78,10 +83,11 @@ func newTemplates() (*template.Template, error) {
 	)
 }
 
-func (s *Server) render(w http.ResponseWriter, v View) {
+func (s *Server) render(w http.ResponseWriter, r *http.Request, v View) {
 	if !validLanguage(v.Language) {
 		v.Language = defaultLanguage
 	}
+	v.AccessPath = requestSettings(r).AccessPath
 	v.Title = translate(v.Language, v.Title)
 	// Buffer template execution so a template error does not leave partial HTML.
 	var b bytes.Buffer
@@ -129,6 +135,7 @@ func notice(language, action string) string {
 		"tls/reload":   "notice.tls_reload",
 		"password":     "notice.password_changed",
 		"preferences":  "notice.preferences_saved",
+		"access-path":  "notice.access_path_saved",
 	}[action]
 	if key == "" {
 		return ""
