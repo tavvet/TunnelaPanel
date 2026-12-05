@@ -58,6 +58,8 @@ Sign in over HTTPS with your existing administrator credentials. These commands 
 
 Keep nginx's `proxy_set_header Host $http_host`: the panel checks the full request origin, including `:8443`. Replacing it with `$host` drops the port and breaks form submissions. Keep the panel's `same-origin` referrer policy and CSRF protection. VPN settings are covered in [TrustTunnel configuration](./configuration.md).
 
+If you use your own proxy, configure it to replace any incoming `X-Forwarded-Proto` header with a single value that reflects the actual client connection scheme (`http` or `https`). Include that proxy's address in `PANEL_TRUSTED_PROXIES`. The supplied nginx configuration already sets `X-Forwarded-Proto: https` for HTTPS requests to the panel.
+
 ## Certificate renewal
 
 **Configure renewal reloads even when the panel is accessed only through SSH: TrustTunnel itself needs the certificate.** Certbot on the host handles issuance and renewal; the panel does neither.

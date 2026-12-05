@@ -24,7 +24,7 @@ If you lose the link, sign in to the server over SSH and read `access_path` from
 
 Every page after sign-in shows a warning if HTTPS is unconfirmed for the current connection or a private access path is missing. Use the links in the warning to open the HTTPS instructions or the access path setting. HTTP through an SSH tunnel also shows the HTTPS warning. SSH encrypts traffic inside the tunnel.
 
-For the HTTPS reverse proxy, set `PANEL_TRUSTED_PROXIES` to the nginx address so the panel can recognize that the browser uses HTTPS. The warning clears when the connection uses HTTPS and a private path is set. See [HTTPS setup](./https.md).
+For the HTTPS reverse proxy, set `PANEL_TRUSTED_PROXIES` to the proxy address. The panel determines the connection scheme from the `X-Forwarded-Proto` header set by the trusted proxy. The warning clears when the connection uses HTTPS and a private path is set. See [HTTPS setup](./https.md#enable-the-proxy) for the header requirements.
 
 ## Storage and configuration boundaries
 
