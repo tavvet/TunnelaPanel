@@ -59,6 +59,8 @@ Use `GOARCH=arm64` for an ARM server. The archive in `dist/` contains source and
 
 `scripts/smoke-test.py` is a server-side migration check, not a required fresh-install step. It needs Python 3.11+, curl, a readable original TrustTunnel installation and its binary, and the still-existing `runtime/panel/bootstrap-password`. Changing the administrator password removes that bootstrap file.
 
-The script compares exported client configuration, checks panel pages and QR output, and exercises authenticated forwarding plus HTTP/2 TLS negotiation. HTTPS access requires `--panel-url` and a valid certificate; use `--help` for arguments. Even its default mode signs in and sends test VPN traffic.
+The script compares exported client configuration, checks panel pages and QR output, and exercises authenticated forwarding plus HTTP/2 TLS negotiation. Even its default mode signs in and sends test VPN traffic.
+
+For HTTPS, pass the panel's scheme, host, and port to `--panel-url`, for example `https://vpn.example.com:8443`. A valid certificate is required. The script reads any private access path from `runtime/panel/settings.json` under `--root`. Use `--help` for all arguments.
 
 `--exercise-users` creates, applies, disables and deletes a temporary VPN user, restarting the endpoint during the check. Use it only on a separate staging instance. This mode rejects endpoint port `443`, panel port `8080` and HTTPS URLs, but that check does not replace isolating test data and ports. If a run is interrupted, inspect the staged users/configuration before continuing.

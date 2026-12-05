@@ -48,6 +48,10 @@ curl --fail --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/
 
 These commands recreate only the panel and leave VPN connections running. An endpoint or TrustTunnel update also requires rebuilding and recreating `endpoint`; schedule its brief VPN interruption. Review the release changes before choosing which services to update.
 
+### Panel rollback
+
+If you roll back to a panel version that predates private access paths, stop only `panel` and remove `access_path` from `runtime/panel/settings.json` before starting the saved image. Preserve the `language` value, file ownership, and permissions. The older version rejects the unknown `access_path` field. After rollback, sign in at the panel's root address.
+
 ### Upgrading to the hardened deployment
 
 Follow this section once if `deploy/.env` has no `TT_CERT_NAME`: the installation predates the deployment that runs the panel as the unprivileged user `10001`, mounts only one certificate lineage, and keeps the panel off the endpoint's Docker network. Before updating:

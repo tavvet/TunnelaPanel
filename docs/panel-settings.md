@@ -16,7 +16,7 @@ Panel pages and controls use the selected language. Log entries and diagnostics 
 
 Open **Settings → Panel access**. Enter a single path segment of 16–64 ASCII letters, digits, hyphens, or underscores, or click **Generate** for a random 32-character path. Click **Save access path** to open settings at the new address. Use **Copy link** to save the full address for your next sign-in.
 
-Until you save a path, the panel uses the root address. Once saved, use `https://vpn.example.com:8443/<path>/` for HTTPS or append the same path to your existing SSH tunnel URL. Requests to the previous address return `404`. Changes take effect immediately, and sign-in still requires the administrator password. Saving the path leaves the running VPN process and the VPN user draft intact.
+Until you save a path, the panel uses the root address. Once saved, sign in at `https://vpn.example.com:8443/<path>/`. If you access the panel over HTTP through an SSH tunnel with `PANEL_COOKIE_SECURE=false`, append the same path to the tunnel's URL. The previous sign-in address returns `404`. Changes take effect immediately, and sign-in still requires the administrator password. Saving the path leaves the running VPN process and the VPN user draft intact.
 
 If you lose the link, sign in to the server over SSH and read `access_path` from `runtime/panel/settings.json`. To restore the original root address, stop only the `panel` service, remove the `access_path` field from the JSON while preserving `language` and file permissions, then start `panel` again.
 

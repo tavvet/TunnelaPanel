@@ -2,7 +2,7 @@
 
 # HTTPS access
 
-The optional `https` service exposes the panel at **`https://vpn.example.com:8443`** while TrustTunnel stays on `vpn.example.com:443`. Replace the example domain with yours. The same certificate can serve both ports; no additional DNS record is needed.
+The optional `https` service exposes the panel on **`https://vpn.example.com:8443`** while TrustTunnel stays on `vpn.example.com:443`. If you saved a [private access path](./panel-settings.md#panel-access-path), append it to the sign-in address. Replace the example domain with yours. Both ports can share the same domain and certificate.
 
 Complete [installation](./installation.md) first and use an existing valid certificate managed by Certbot. Commands below run as root from `/opt/tunnelapanel`.
 
@@ -44,7 +44,9 @@ docker compose -f deploy/compose.yml up -d --no-deps https
 curl --fail --retry 5 --retry-connrefused --retry-delay 1 https://vpn.example.com:8443/healthz
 ```
 
-If you configured a private access path, insert it before `/healthz` in the public URL. The local HTTP health check stays at `http://127.0.0.1:8080/healthz`. See [panel settings](./panel-settings.md#panel-access-path).
+The public `curl` command above applies when the panel has no private access path. If you configured one, verify public HTTPS by opening your saved link in the browser. For automated checks of the panel process, use `http://127.0.0.1:8080/healthz` locally.
+
+If proxying fails, nginx may write the full request URL, including the private path, to its error log. Restrict access to the `https` service logs and their copies.
 
 Sign in over HTTPS with your existing administrator credentials. These commands do not restart the VPN. After enabling Secure cookies, use HTTPS for normal login; HTTP through the SSH tunnel is no longer the supported login path.
 
