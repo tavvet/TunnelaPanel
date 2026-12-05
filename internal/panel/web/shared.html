@@ -54,6 +54,7 @@
           <span class="topbar-tag">{{t $.Language "ui.sidebar.local_management"}}</span>
         </div>
         <main id="main" class="main-content">
+          {{template "security-warning" .}}
           {{template "notice" .}}
           {{if .Status}}{{if .Status.Pending}}
           <section class="pending-banner" aria-labelledby="pending-title">
@@ -74,6 +75,24 @@
             </div>
           </section>
           {{end}}{{end}}
+{{end}}
+
+{{define "security-warning"}}
+{{if or .InsecureTransport (not .AccessPath)}}
+<section class="notice security-warning" aria-labelledby="security-warning-title">
+  <span class="notice-symbol" aria-hidden="true">!</span>
+  <div>
+    <h2 id="security-warning-title">{{t $.Language "ui.security.warning_title"}}</h2>
+    {{if .InsecureTransport}}
+    <p>{{t $.Language "ui.security.http_warning"}} <a href="{{$.URL "/settings"}}#https-guide">{{t $.Language "ui.security.https_guide"}}</a></p>
+    {{if .LoopbackHost}}<p>{{t $.Language "ui.security.ssh_hint"}}</p>{{end}}
+    {{end}}
+    {{if not .AccessPath}}
+    <p>{{t $.Language "ui.security.path_warning"}} <a href="{{$.URL "/settings"}}#access-heading">{{t $.Language "ui.security.configure_path"}}</a></p>
+    {{end}}
+  </div>
+</section>
+{{end}}
 {{end}}
 
 {{define "notice"}}

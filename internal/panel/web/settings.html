@@ -8,6 +8,16 @@
   </div>
 </div>
 <div class="settings-grid">
+  {{if .InsecureTransport}}
+  <section class="card settings-access" id="https-guide" aria-labelledby="https-guide-heading">
+    <div class="card-heading">
+      <div>
+        <h2 id="https-guide-heading">{{t $.Language "ui.security.https_guide"}}</h2>
+        <p>{{t $.Language "ui.security.https_setup"}}</p>
+      </div>
+    </div>
+  </section>
+  {{end}}
   <section class="card settings-interface" aria-labelledby="interface-heading">
     <div class="card-heading">
       <div>

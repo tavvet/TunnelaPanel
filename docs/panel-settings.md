@@ -20,6 +20,12 @@ Until you save a path, the panel uses the root address. Once saved, sign in at `
 
 If you lose the link, sign in to the server over SSH and read `access_path` from `runtime/panel/settings.json`. To restore the original root address, stop only the `panel` service, remove the `access_path` field from the JSON while preserving `language` and file permissions, then start `panel` again.
 
+## Security warning
+
+Every page after sign-in shows a warning if HTTPS is unconfirmed for the current connection or a private access path is missing. Use the links in the warning to open the HTTPS instructions or the access path setting. HTTP through an SSH tunnel also shows the HTTPS warning. SSH encrypts traffic inside the tunnel.
+
+For the HTTPS reverse proxy, set `PANEL_TRUSTED_PROXIES` to the nginx address so the panel can recognize that the browser uses HTTPS. The warning clears when the connection uses HTTPS and a private path is set. See [HTTPS setup](./https.md).
+
 ## Storage and configuration boundaries
 
 The language and access path are panel preferences. The [TrustTunnel TOML configuration](./configuration.md) and `deploy/.env` hold deployment settings such as public addresses, ports, cookies and trusted proxies.

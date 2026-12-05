@@ -42,29 +42,33 @@ func parseTrustedProxies(values []string) (trustedProxyPolicy, error) {
 	return prefixes, nil
 }
 
-// remoteIP trusts only the direct peer. A proxy must overwrite X-Real-IP rather
-// than pass client input through; X-Forwarded-For is deliberately never read.
-func (s *Server) remoteIP(r *http.Request) string {
+func requestPeer(r *http.Request) (string, netip.Addr) {
 	host := r.RemoteAddr
 	if h, _, err := net.SplitHostPort(host); err == nil {
 		host = h
 	}
+	peer, _ := netip.ParseAddr(host)
+	return host, peer.Unmap()
+}
 
-	peer, err := netip.ParseAddr(host)
-	if err != nil {
+func (p trustedProxyPolicy) contains(peer netip.Addr) bool {
+	for _, prefix := range p {
+		if prefix.Contains(peer) {
+			return true
+		}
+	}
+	return false
+}
+
+// remoteIP trusts only the direct peer. A proxy must overwrite X-Real-IP rather
+// than pass client input through; X-Forwarded-For is deliberately never read.
+func (s *Server) remoteIP(r *http.Request) string {
+	host, peer := requestPeer(r)
+	if !peer.IsValid() {
 		return host
 	}
 
-	peer = peer.Unmap()
-	trusted := false
-	for _, prefix := range s.trustedProxies {
-		if prefix.Contains(peer) {
-			trusted = true
-			break
-		}
-	}
-
-	if trusted {
+	if s.trustedProxies.contains(peer) {
 		// Accept one plain IP only; repeated, chained, or malformed values fall back
 		// to the peer address used by both rate limiting and the audit log.
 		values := r.Header.Values("X-Real-IP")
@@ -76,4 +80,18 @@ func (s *Server) remoteIP(r *http.Request) string {
 	}
 
 	return peer.String()
+}
+
+// requestUsesHTTPS checks the browser-facing transport even when a trusted
+// reverse proxy terminates TLS and connects to the panel over HTTP.
+func (s *Server) requestUsesHTTPS(r *http.Request) bool {
+	if r.TLS != nil {
+		return true
+	}
+	proto := r.Header.Values("X-Forwarded-Proto")
+	if len(proto) != 1 || proto[0] != "https" {
+		return false
+	}
+	_, peer := requestPeer(r)
+	return s.trustedProxies.contains(peer)
 }

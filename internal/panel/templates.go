@@ -33,6 +33,9 @@ type View struct {
 	Logs         []string
 	Certificates []protocol.Certificate
 	Export       *protocol.Export
+
+	InsecureTransport bool
+	LoopbackHost      bool
 }
 
 func (v View) URL(route string) string {
@@ -88,6 +91,8 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, v View) {
 		v.Language = defaultLanguage
 	}
 	v.AccessPath = requestSettings(r).AccessPath
+	v.InsecureTransport = !s.requestUsesHTTPS(r)
+	v.LoopbackHost = isLoopbackHost(requestHostname(r))
 	v.Title = translate(v.Language, v.Title)
 	// Buffer template execution so a template error does not leave partial HTML.
 	var b bytes.Buffer
